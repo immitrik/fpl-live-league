@@ -355,3 +355,16 @@ tr.detail > td { background: var(--row-hover); padding: 8px 8px 14px; }
 .compact { font-size: 13px; }
 .compact th, .compact td { padding: 5px 6px; }
 tr.benched td { opacity: 0.6; }
+
+/* Dense type for the stats page, so wide tables with full names fit without sideways scrolling. */
+.stats-page main.wrap { padding: 0 8px; }
+.stats-page .panel { padding: 10px 8px; margin: 10px 0; }
+.stats-page .compact { font-size: 11px; line-height: 1.25; }
+.stats-page .compact th { font-size: 9px; letter-spacing: 0; }
+.stats-page .compact th, .stats-page .compact td { padding: 3px 4px; }
+.stats-page .squads, .stats-page .stat-grid { gap: 10px; }
+@media (max-width: 640px) {
+  .stats-page .compact { font-size: 10px; }
+  .stats-page .compact th { font-size: 8px; text-transform: none; }
+  .stats-page .compact th, .stats-page .compact td { padding: 3px 2px; }
+}
