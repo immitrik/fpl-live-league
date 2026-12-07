@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Full stats · FPL Live League</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand">⚽ FPL Live League</div>
+        <nav class="topnav">
+          <a id="live-link" href="./">Live</a>
+          <a href="stats.html" aria-current="page">Full stats</a>
+        </nav>
+        <div id="status" class="status" hidden></div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section id="no-league" class="panel form-panel" hidden>
+        <h1>No league selected</h1>
+        <p class="muted"><a href="./">Choose a league on the live page</a>, then open “Full stats”.</p>
+      </section>
+
+      <div id="stats-view" hidden>
+        <div class="league-head">
+          <div>
+            <h1 id="league-name">League</h1>
+            <div class="meta"><span id="updated" class="muted"></span></div>
+          </div>
+          <div class="controls">
+            <select id="gw-select" aria-label="Gameweek"></select>
+            <button id="refresh-btn" type="button">Refresh</button>
+          </div>
+        </div>
+
+        <nav class="jump">
+          <a href="#sec-squads">Squads</a>
+          <a href="#sec-standings">GW standings</a>
+          <a href="#sec-transfers">Transfers</a>
+          <a href="#sec-value">Team value</a>
+          <a href="#sec-differentials">Differentials</a>
+          <a href="#sec-players">Player stats</a>
+          <a href="#sec-top">Top players</a>
+          <a href="#sec-totw">Best team</a>
+        </nav>
+
+        <section class="panel" id="sec-squads">
+          <h2>Squads</h2>
+          <div id="squads" class="squads"></div>
+        </section>
+
+        <section class="panel" id="sec-standings">
+          <h2>GW standings</h2>
+          <div id="gw-standings"></div>
+        </section>
+
+        <section class="panel" id="sec-transfers">
+          <h2>Transfers</h2>
+          <div id="transfer-list"></div>
+        </section>
+
+        <section class="panel" id="sec-value">
+          <h2>Team Value</h2>
+          <div id="team-value"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Transfer Impact</h2>
+          <div id="transfer-impact"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Transfer Detail</h2>
+          <div id="transfer-detail"></div>
+        </section>
+
+        <section class="panel" id="sec-differentials">
+          <h2>Differentials</h2>
+          <div id="differentials"></div>
+        </section>
+
+        <section class="panel" id="sec-players">
+          <h2>Player stats</h2>
+          <div id="players" class="stat-grid"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Captain Stats</h2>
+          <div id="captains"></div>
+        </section>
+
+        <section class="panel" id="sec-top">
+          <h2>Top Players</h2>
+          <div id="top-players"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Teams Stats</h2>
+          <div id="team-stats"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Bench Stats</h2>
+          <div id="bench"></div>
+        </section>
+
+        <section class="panel" id="sec-totw">
+          <h2>League GW Best Team</h2>
+          <div id="totw"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Chips</h2>
+          <div id="chips"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="wrap footer muted small">
+      Data from the public Fantasy Premier League API. Player prices are today's prices. Not affiliated with the Premier League.
+    </footer>
+
+    <script type="module" src="js/stats.js"></script>
+  </body>
+</html>

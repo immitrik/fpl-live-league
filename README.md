@@ -18,6 +18,7 @@ No database and no spreadsheet in between.
 - **League ownership**: owned %, captained % and effective ownership (EO) within the league
 - **Live fixtures strip** with scores and match minute
 - Past gameweeks can be viewed via the GW selector
+- **Full stats page** (`stats.html`): every squad, gameweek standings, transfers, team value, differentials, player/captain/club/bench stats, chips and the league's best XI (official points, no projections)
 - Auto-refresh every 60 seconds during a live gameweek; mobile friendly with a dark theme
 
 ## How it works

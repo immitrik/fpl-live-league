@@ -115,6 +115,9 @@ const entries = MANAGERS.map((m, i) => {
         total_points: prevTotal + official - cost,
         event_transfers: cost ? 2 : 1,
         event_transfers_cost: cost,
+        points_on_bench: (i * 3) % 11,
+        value: 1000 + i * 3,
+        bank: i * 2,
       },
       picks: all.map((el, idx) => ({
         element: el,

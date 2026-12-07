@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeBonus, buildContext, scoreEntry, aggregateLeague, buildTeamOfTheWeek } from '../web/js/scoring.js';
+import { computeBonus, buildContext, scoreEntry, aggregateLeague, buildTeamOfTheWeek, netTransfers } from '../web/js/scoring.js';
 
 // ---------- helpers ----------
 // Squad: GK 1, DEF 2-5, MID 6-9, FWD 10-11 as starters; bench GK 12, DEF 13, MID 14, FWD 15.
@@ -323,4 +323,15 @@ test('max possible points: bench boost counts all 15, triple captain triples', (
   const ctx = buildContext(bootstrap(), live({ 7: 10 }), fixtures({}), 1);
   assert.equal(scoreEntry(picks({ chip: 'bboost' }), ctx).maxPoints, 14 * 2 + 10 + 10);
   assert.equal(scoreEntry(picks({ chip: '3xc' }), ctx).maxPoints, 2 + 10 + 9 * 2 + 10 * 2);
+});
+
+test('netTransfers collapses chains in either direction and drops full bounces', () => {
+  const t = (element_in, element_out, n) => ({ element_in, element_out, time: `2026-01-0${n}T00:00:00Z` });
+  const net = (list) => netTransfers(list).map((c) => [c.elementOut, c.elementIn]);
+
+  assert.deepEqual(net([t(2, 1, 1), t(3, 2, 2)]), [[1, 3]]); // buy 2, then sell it
+  assert.deepEqual(net([t(3, 1, 1), t(1, 2, 2)]), [[2, 3]]); // buy back a sold player
+  assert.deepEqual(net([t(2, 1, 1), t(1, 2, 2)]), []); // full bounce
+  assert.deepEqual(net([t(3, 2, 2), t(2, 1, 1)]), [[1, 3]]); // ordered by time, not input order
+  assert.deepEqual(net([t(2, 1, 1), t(4, 3, 2)]), [[1, 2], [3, 4]]); // unrelated swaps stay
 });

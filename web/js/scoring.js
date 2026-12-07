@@ -432,6 +432,28 @@ export function differentials(players, { maxOwners = 2, minPoints = 6 } = {}) {
     .sort((a, b) => b.points - a.points);
 }
 
+/**
+ * Net out one manager's transfers for a gameweek (Wildcard / Free Hit can churn the same player
+ * several times): A->B then B->C becomes A->C, and A->B then B->A disappears.
+ * @param {Array<{element_in:number, element_out:number, time:string}>} list
+ * @returns {Array<{elementIn:number, elementOut:number}>}
+ */
+export function netTransfers(list) {
+  const chains = [];
+  const ordered = [...list].sort((a, b) => String(a.time).localeCompare(String(b.time)));
+  for (const t of ordered) {
+    const link = { elementIn: t.element_in, elementOut: t.element_out };
+    // Selling a player bought earlier: the chain starts where that earlier transfer started.
+    const before = chains.findIndex((c) => c.elementIn === link.elementOut);
+    if (before >= 0) link.elementOut = chains.splice(before, 1)[0].elementOut;
+    // Buying back a player sold earlier: the chain ends where that earlier transfer ended.
+    const after = chains.findIndex((c) => c.elementOut === link.elementIn);
+    if (after >= 0) link.elementIn = chains.splice(after, 1)[0].elementIn;
+    if (link.elementIn !== link.elementOut) chains.push(link);
+  }
+  return chains;
+}
+
 /** Aggregate the current gameweek's transfers across the league. */
 export function aggregateTransfers(transfersByEntry, gw, ctx) {
   const inCounts = new Map();

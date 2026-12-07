@@ -1,5 +1,6 @@
 import { CONFIG } from './config.js';
-import { api, loadStandings, mapLimit, ApiError } from './api.js';
+import { api } from './api.js';
+import { currentGameweek, loadSquads } from './data.js';
 import {
   buildContext,
   aggregateLeague,
@@ -55,6 +56,7 @@ function writeParams() {
   if (state.gw && state.gw !== state.currentGw) p.set('gw', state.gw);
   const qs = p.toString();
   history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+  $('#stats-link').href = qs ? `stats.html?${qs}` : 'stats.html';
 }
 
 function setStatus(text, kind = 'info') {
@@ -135,45 +137,18 @@ async function loadLeague({ keepBootstrap = false } = {}) {
     if (!keepBootstrap || !state.bootstrap) {
       setStatus('Loading FPL data…');
       state.bootstrap = await api.bootstrap();
-      const events = state.bootstrap.events;
-      const current =
-        events.find((e) => e.is_current) || [...events].reverse().find((e) => e.finished) || events[0];
-      state.currentGw = current.id;
+      state.currentGw = currentGameweek(state.bootstrap);
     }
     if (!state.gw) state.gw = state.currentGw;
     writeParams();
     renderGwSelect();
 
-    setStatus('Loading league standings…');
-    state.standings = await loadStandings(state.leagueId, CONFIG.MAX_MANAGERS);
+    const squads = await loadSquads(state.leagueId, state.gw, setStatus);
+    state.standings = squads.standings;
+    state.picks = squads.picks;
+    state.transfers = squads.transfers;
     $('#league-name').textContent = state.standings.league?.name || `League ${state.leagueId}`;
     document.title = `${state.standings.league?.name || 'League'} · FPL Live`;
-
-    const entries = state.standings.results;
-    let done = 0;
-    state.picks = new Map();
-    await mapLimit(entries, CONFIG.CONCURRENCY, async (s) => {
-      try {
-        state.picks.set(s.entry, await api.picks(s.entry, state.gw));
-      } catch (err) {
-        if (!(err instanceof ApiError) || err.status !== 404) console.warn(err);
-        state.picks.set(s.entry, null); // e.g. joined after this gameweek
-      }
-      done++;
-      setStatus(`Loading teams… ${done}/${entries.length}`);
-    });
-
-    setStatus('Loading transfers…');
-    state.transfers = new Map();
-    const movers = entries.filter((s) => (state.picks.get(s.entry)?.entry_history?.event_transfers || 0) > 0);
-    await mapLimit(movers, CONFIG.CONCURRENCY, async (s) => {
-      try {
-        state.transfers.set(s.entry, await api.transfers(s.entry));
-      } catch (err) {
-        if (!(err instanceof ApiError) || err.status !== 404) console.warn(err);
-        state.transfers.set(s.entry, null);
-      }
-    });
 
     await refreshLive();
   } catch (err) {
